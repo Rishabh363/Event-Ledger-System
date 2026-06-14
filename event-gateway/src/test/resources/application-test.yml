@@ -1,0 +1,35 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:testgatewaydb
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: false
+
+account-service:
+  url: http://localhost:${wiremock.server.port}
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      accountService:
+        slidingWindowSize: 5
+        minimumNumberOfCalls: 3
+        failureRateThreshold: 50
+        waitDurationInOpenState: 5s
+        permittedNumberOfCallsInHalfOpenState: 2
+  retry:
+    instances:
+      accountService:
+        maxAttempts: 2
+        waitDuration: 100ms
+  timelimiter:
+    instances:
+      accountService:
+        timeoutDuration: 2s
+
+logging:
+  level:
+    com.eventledger: INFO
+    io.github.resilience4j: DEBUG
