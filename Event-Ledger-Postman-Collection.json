@@ -1,0 +1,768 @@
+{
+  "info": {
+    "name": "Event Ledger System - Complete Test Suite",
+    "description": "Complete collection to test all scenarios of the Event Ledger System",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Health Checks",
+      "item": [
+        {
+          "name": "Health - Event Gateway",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/health",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["health"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Health - Account Service",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8081/health",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8081",
+              "path": ["health"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "2. Submit Events",
+      "item": [
+        {
+          "name": "Submit CREDIT Event",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventId\": \"evt-001\",\n  \"accountId\": \"acct-test\",\n  \"type\": \"CREDIT\",\n  \"amount\": 100.00,\n  \"currency\": \"USD\",\n  \"eventTimestamp\": \"2026-05-15T14:00:00Z\",\n  \"metadata\": {\n    \"source\": \"postman\",\n    \"description\": \"Initial deposit\"\n  }\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/events",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["events"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Submit DEBIT Event",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventId\": \"evt-002\",\n  \"accountId\": \"acct-test\",\n  \"type\": \"DEBIT\",\n  \"amount\": 30.00,\n  \"currency\": \"USD\",\n  \"eventTimestamp\": \"2026-05-15T14:05:00Z\",\n  \"metadata\": {\n    \"source\": \"postman\",\n    \"description\": \"Withdrawal\"\n  }\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/events",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["events"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Submit Another CREDIT",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventId\": \"evt-003\",\n  \"accountId\": \"acct-test\",\n  \"type\": \"CREDIT\",\n  \"amount\": 50.00,\n  \"currency\": \"USD\",\n  \"eventTimestamp\": \"2026-05-15T14:10:00Z\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/events",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["events"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "3. Test Idempotency",
+      "item": [
+        {
+          "name": "Submit Event First Time",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventId\": \"evt-duplicate-test\",\n  \"accountId\": \"acct-test\",\n  \"type\": \"CREDIT\",\n  \"amount\": 75.00,\n  \"currency\": \"USD\",\n  \"eventTimestamp\": \"2026-05-15T14:15:00Z\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/events",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["events"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Submit SAME Event Again (Duplicate)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventId\": \"evt-duplicate-test\",\n  \"accountId\": \"acct-test\",\n  \"type\": \"CREDIT\",\n  \"amount\": 75.00,\n  \"currency\": \"USD\",\n  \"eventTimestamp\": \"2026-05-15T14:15:00Z\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/events",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["events"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "4. Test Out-of-Order Events",
+      "item": [
+        {
+          "name": "Submit Event 3 (Latest)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventId\": \"evt-order-3\",\n  \"accountId\": \"acct-order\",\n  \"type\": \"CREDIT\",\n  \"amount\": 30.00,\n  \"currency\": \"USD\",\n  \"eventTimestamp\": \"2026-05-15T14:30:00Z\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/events",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["events"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Submit Event 1 (Earliest)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventId\": \"evt-order-1\",\n  \"accountId\": \"acct-order\",\n  \"type\": \"CREDIT\",\n  \"amount\": 10.00,\n  \"currency\": \"USD\",\n  \"eventTimestamp\": \"2026-05-15T14:10:00Z\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/events",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["events"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Submit Event 2 (Middle)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventId\": \"evt-order-2\",\n  \"accountId\": \"acct-order\",\n  \"type\": \"CREDIT\",\n  \"amount\": 20.00,\n  \"currency\": \"USD\",\n  \"eventTimestamp\": \"2026-05-15T14:20:00Z\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/events",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["events"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List Events (Should be in order: 1,2,3)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/events?account=acct-order",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["events"],
+              "query": [
+                {
+                  "key": "account",
+                  "value": "acct-order"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "5. Query Events",
+      "item": [
+        {
+          "name": "Get Event by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/events/:eventId",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["events", ":eventId"],
+              "variable": [
+                {
+                  "key": "eventId",
+                  "value": "evt-001"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List Events by Account",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/events?account=:accountId",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["events"],
+              "query": [
+                {
+                  "key": "account",
+                  "value": ":accountId"
+                }
+              ],
+              "variable": [
+                {
+                  "key": "accountId",
+                  "value": "acct-test"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "6. Account Queries",
+      "item": [
+        {
+          "name": "Get Account Balance",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8081/accounts/:accountId/balance",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8081",
+              "path": ["accounts", ":accountId", "balance"],
+              "variable": [
+                {
+                  "key": "accountId",
+                  "value": "acct-test"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Account Details",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8081/accounts/:accountId",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8081",
+              "path": ["accounts", ":accountId"],
+              "variable": [
+                {
+                  "key": "accountId",
+                  "value": "acct-test"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "7. Validation Tests",
+      "item": [
+        {
+          "name": "Missing Required Fields (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"accountId\": \"acct-test\",\n  \"type\": \"CREDIT\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/events",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["events"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Zero Amount (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventId\": \"evt-zero\",\n  \"accountId\": \"acct-test\",\n  \"type\": \"CREDIT\",\n  \"amount\": 0,\n  \"currency\": \"USD\",\n  \"eventTimestamp\": \"2026-05-15T14:00:00Z\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/events",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["events"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Negative Amount (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventId\": \"evt-negative\",\n  \"accountId\": \"acct-test\",\n  \"type\": \"CREDIT\",\n  \"amount\": -50.00,\n  \"currency\": \"USD\",\n  \"eventTimestamp\": \"2026-05-15T14:00:00Z\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/events",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["events"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Invalid Timestamp Format (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventId\": \"evt-bad-time\",\n  \"accountId\": \"acct-test\",\n  \"type\": \"CREDIT\",\n  \"amount\": 100.00,\n  \"currency\": \"USD\",\n  \"eventTimestamp\": \"2026-05-15 14:00:00\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/events",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["events"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Non-Existent Event (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/events/evt-nonexistent",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["events", "evt-nonexistent"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "8. Balance Calculation Test",
+      "item": [
+        {
+          "name": "1. Submit CREDIT $100",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventId\": \"evt-bal-1\",\n  \"accountId\": \"acct-balance\",\n  \"type\": \"CREDIT\",\n  \"amount\": 100.00,\n  \"currency\": \"USD\",\n  \"eventTimestamp\": \"2026-05-15T14:00:00Z\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/events",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["events"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2. Submit CREDIT $50",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventId\": \"evt-bal-2\",\n  \"accountId\": \"acct-balance\",\n  \"type\": \"CREDIT\",\n  \"amount\": 50.00,\n  \"currency\": \"USD\",\n  \"eventTimestamp\": \"2026-05-15T14:01:00Z\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/events",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["events"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "3. Submit DEBIT $30",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventId\": \"evt-bal-3\",\n  \"accountId\": \"acct-balance\",\n  \"type\": \"DEBIT\",\n  \"amount\": 30.00,\n  \"currency\": \"USD\",\n  \"eventTimestamp\": \"2026-05-15T14:02:00Z\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/events",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["events"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "4. Submit DEBIT $20",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventId\": \"evt-bal-4\",\n  \"accountId\": \"acct-balance\",\n  \"type\": \"DEBIT\",\n  \"amount\": 20.00,\n  \"currency\": \"USD\",\n  \"eventTimestamp\": \"2026-05-15T14:03:00Z\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/events",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["events"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "5. Check Balance (Should be $100)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8081/accounts/acct-balance/balance",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8081",
+              "path": ["accounts", "acct-balance", "balance"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "9. Complete End-to-End Test",
+      "item": [
+        {
+          "name": "1. Check Gateway Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/health",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["health"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2. Check Account Service Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8081/health",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8081",
+              "path": ["health"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "3. Submit Initial CREDIT",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventId\": \"evt-e2e-1\",\n  \"accountId\": \"acct-e2e\",\n  \"type\": \"CREDIT\",\n  \"amount\": 500.00,\n  \"currency\": \"USD\",\n  \"eventTimestamp\": \"2026-05-15T14:00:00Z\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/events",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["events"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "4. Verify Event Stored",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/events/evt-e2e-1",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["events", "evt-e2e-1"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "5. Check Balance",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8081/accounts/acct-e2e/balance",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8081",
+              "path": ["accounts", "acct-e2e", "balance"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "6. Submit DEBIT",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventId\": \"evt-e2e-2\",\n  \"accountId\": \"acct-e2e\",\n  \"type\": \"DEBIT\",\n  \"amount\": 150.00,\n  \"currency\": \"USD\",\n  \"eventTimestamp\": \"2026-05-15T14:05:00Z\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/events",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["events"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "7. Check Final Balance (Should be $350)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8081/accounts/acct-e2e/balance",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8081",
+              "path": ["accounts", "acct-e2e", "balance"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "8. List All Events",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/events?account=acct-e2e",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["events"],
+              "query": [
+                {
+                  "key": "account",
+                  "value": "acct-e2e"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "9. Get Account Details",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8081/accounts/acct-e2e",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8081",
+              "path": ["accounts", "acct-e2e"]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
